@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024">
+  <title>Daybreak · 读书的小黑猫</title>
+  <defs>
+    <linearGradient id="butter" x1=".52" y1="0" x2=".42" y2="1">
+      <stop stop-color="#ffda66"/>
+      <stop offset="1" stop-color="#ffcc52"/>
+    </linearGradient>
+    <linearGradient id="paper" x1=".35" y1="0" x2=".6" y2="1">
+      <stop stop-color="#fff8e5"/>
+      <stop offset="1" stop-color="#fff0cc"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#cf4237"/>
+      <stop offset=".56" stop-color="#e05342"/>
+      <stop offset="1" stop-color="#dd483c"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#butter)" d="M70 4H186C231 4 251 25 251 69V187C251 231 230 251 186 251H70C25 251 5 231 5 187V69C5 25 25 4 70 4Z"/>
+  <path fill="#1c1a1c" d="M52 141Q39 110 57 82C58 60 63 29 75 29Q87 28 110 55Q128 51.5 147 55Q169 29 182 29C195 29 200 63 200 82Q217 110 205 141L186 180L118 191Z"/>
+  <g fill="#fff5db">
+    <circle cx="97" cy="115.5" r="16.7"/>
+    <circle cx="160" cy="115.5" r="16.7"/>
+  </g>
+  <g fill="#1c1a1c">
+    <circle cx="100" cy="119" r="9.1"/>
+    <circle cx="157" cy="119" r="9.1"/>
+  </g>
+  <path fill="url(#paper)" d="M27 154Q26 148 32 146C64 135 106 132 128 167C150 132 192 135 224 146Q230 148 229 154L222 218Q221 225 214 225Q168 223 133 239Q128 241 123 239Q88 223 42 225Q35 225 34 218Z"/>
+  <path fill="#eecb8e" opacity=".4" d="M127 166L128 167L129 166V240H127Z"/>
+  <g stroke="#ffda66" stroke-width=".75" fill="#1c1a1c">
+    <ellipse cx="53.5" cy="141" rx="16.5" ry="13.2" transform="rotate(-9 53.5 141)"/>
+    <ellipse cx="202.5" cy="141" rx="16.5" ry="13.2" transform="rotate(9 202.5 141)"/>
+  </g>
+  <path fill="url(#ribbon)" d="M168 223Q168 221 170 220.5Q181 218.5 193 218Q195 218 195 220V242Q195 245 192 243L181.5 235.5L171 243Q168 245 168 242Z"/>
+</svg>
