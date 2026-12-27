@@ -200,7 +200,7 @@ h2 { font: 610 clamp(32px, 3vw, 50px)/1.4 var(--serif); letter-spacing: .035em }
 .release-links, .release-links a { display: flex; align-items: center; gap: 24px }
 .release-links a { min-height: 44px; gap: 4px; font-size: 14px; font-weight: 550 }
 .release-links svg { width: 15px; height: 15px }
-.answers a, .release-links a:hover { text-decoration: underline; text-underline-offset: .22em }
+.answers a, .verification a, .release-links a:hover { text-decoration: underline; text-underline-offset: .22em }
 [data-night] .get { background: #ffdb9b; color: #143836 }
 @media (hover:hover) and (pointer:fine) {
   .installers a:hover .get { background: #0b4036 }
@@ -806,24 +806,24 @@ dialog button:focus-visible { outline-offset: -4px }
     </section>
     <section id="download" class="downloads wrap" aria-labelledby="download-title">
       <div id="release">
-        <p class="edition">v0.8.0<span></span>日程手帐</p>
+        <p class="edition">v0.8.1<span></span>日程视图切换</p>
         <h2 id="download-title">下载 Daybreak</h2>
         <p class="availability">免费使用，无需注册。安装包由 GitHub 提供。</p>
         <div class="installers">
-          <a href="https://github.com/QunfengLiao/Daybreak-Public/releases/download/v0.8.0/Daybreak_0.8.0_x64-setup.exe" data-platform="windows" rel="noreferrer" aria-label="下载 Windows x64 安装包，EXE 格式">
+          <a href="https://github.com/QunfengLiao/Daybreak-Public/releases/download/v0.8.1/Daybreak_0.8.1_x64-setup.exe" data-platform="windows" rel="noreferrer" aria-label="下载 Windows x64 安装包，EXE 格式">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg><span><strong>Windows</strong><small>x64 · EXE 安装包</small></span>
             <span class="get">下载<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></span>
           </a>
-          <a href="https://github.com/QunfengLiao/Daybreak-Public/releases/download/v0.8.0/Daybreak_0.8.0_universal.dmg" data-platform="macos" rel="noreferrer" aria-label="下载 Mac 通用安装包，适用 Apple 芯片与 Intel，DMG 格式">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-laptop" aria-hidden="true"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"></path><path d="M20.054 15.987H3.946"></path></svg><span><strong>Mac 通用版</strong><small>Apple 芯片与 Intel · DMG</small></span>
+          <a href="https://github.com/QunfengLiao/Daybreak-Public/releases/download/v0.8.1/Daybreak_0.8.1_aarch64.dmg" data-platform="macos" rel="noreferrer" aria-label="下载 Mac 安装包，适用 Apple 芯片，DMG 格式">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-laptop" aria-hidden="true"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"></path><path d="M20.054 15.987H3.946"></path></svg><span><strong>Mac 版</strong><small>Apple 芯片 · DMG</small></span>
             <span class="get">下载<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></span>
           </a>
         </div>
-        <p class="verification">已装 0.7.0？先备份，再到「设置 → 软件更新」升级。</p>
+        <p class="verification">Windows 和 Apple 芯片 Mac 可在「设置 → 软件更新」升级。Intel Mac 请继续使用 <a href="https://github.com/QunfengLiao/Daybreak-Public/releases/download/v0.8.0/Daybreak_0.8.0_universal.dmg" rel="noreferrer">0.8.0 通用版</a>。</p>
         <p class="verification">Windows 版没有发布者证书，Mac 版未经 Apple 公证。首次打开可能收到系统提示，安装前请核对来源。</p>
         <div class="release-links">
-          <a href="https://github.com/QunfengLiao/Daybreak-Public/releases/tag/v0.8.0" rel="noreferrer">安装说明与校验值<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
-          <a href="https://github.com/QunfengLiao/Daybreak-Public/tree/v0.8.0" rel="noreferrer">查看源码<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+          <a href="https://github.com/QunfengLiao/Daybreak-Public/releases/tag/v0.8.1" rel="noreferrer">安装说明与校验值<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+          <a href="https://github.com/QunfengLiao/Daybreak-Public/tree/v0.8.1" rel="noreferrer">查看源码<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
         </div>
       </div>
       <img src="media/desk.webp" loading="lazy" width="1680" height="1328" alt="手帐合上后，绿色布面封皮落在晨光里的木桌上。点封面回到手记，点左侧日签翻到今天。">
@@ -846,8 +846,8 @@ dialog button:focus-visible { outline-offset: -4px }
           <p>在<a href="#download">下载区</a>选择电脑版本。Windows 打开 EXE 按提示安装，Mac 打开 DMG，将 Daybreak 拖进「应用程序」。以前用过开发版或便携版，请先备份手帐并退出旧版。以后可以在「设置 → 软件更新」里检查新版本。</p>
         </details>
         <details>
-          <summary>已经装了 0.7.0，怎么更新？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
-          <p>先到「设置 → 备份与恢复」导出手帐。打开「设置 → 软件更新」，选择「检查更新」，下载并核验后点「重启并更新」。0.8.0 会升级本机数据库，旧版无法直接打开新库。如需回退，请在升级前退出应用，另存完整数据目录。独立体验版不接收正式版更新。</p>
+          <summary>已经装了 Daybreak，怎么更新？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
+          <p>先到「设置 → 备份与恢复」导出手帐。打开「设置 → 软件更新」，选择「检查更新」，下载并核验后点「重启并更新」。从 0.8.0 升级无需转换数据。从 0.7.0 升级会更新本机数据库，如需回退，请在升级前退出应用，另存完整数据目录。Intel Mac 请继续使用 0.8.0 通用版。独立体验版不接收正式版更新。</p>
         </details>
         <details>
           <summary>需要注册账号或联网吗？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
@@ -1592,7 +1592,7 @@ https://freesound.org/people/yfjesse/sounds/734248/
 
 The six-second excerpts use the edited recordings bundled with Daybreak. The website plays local samples rendered at the app's default level, downmixed to mono with a short fade-out. No endorsement by the artists or Freesound is implied.
 </template>
-<script data-website-id="25176086-6fc0-4753-9888-15a8e3209ef6" data-version="0.8.0">
+<script data-website-id="25176086-6fc0-4753-9888-15a8e3209ef6" data-version="0.8.1">
 // Umami Cloud's public ingestion endpoint. No remote script or persistent visitor ID.
 (() => {
   if (location.origin !== 'https://qunfengliao.github.io' ||
