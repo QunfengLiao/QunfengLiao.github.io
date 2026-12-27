@@ -166,7 +166,72 @@ h2 { font: 610 clamp(32px, 3vw, 50px)/1.4 var(--serif); letter-spacing: .035em }
 .print:active { transform: rotate(3.5deg) scale(.98) }
 .paper :focus-visible, dialog :focus-visible { outline-color: #ffe8ab }
 
-/* Short, directly linkable release and backup answers. */
+/* Keep both platforms in view on a direct visit to #download. */
+.downloads {
+  display: grid; grid-template-columns: minmax(0, 1fr) 49%; align-items: center; gap: 7%;
+  padding: clamp(64px, 7vw, 116px) 1%; border-bottom: 1px solid var(--line);
+}
+#release { max-width: 530px; width: 100%; justify-self: center; scroll-margin-top: 32px }
+.edition {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 9px;
+  color: var(--clay); font-size: 14px; letter-spacing: .08em; font-weight: 550;
+}
+.edition span { height: 1px; width: 32px; background: currentColor; opacity: .65 }
+.downloads h2 { letter-spacing: -.015em }
+.availability { font-size: 16px; color: var(--quiet); margin: 10px 0 26px; text-wrap: pretty }
+.downloads>img { height: auto; border-radius: 4px }
+.installers { border-top: 1px solid var(--line) }
+.installers a {
+  min-height: 86px; display: flex; align-items: center; gap: 18px;
+  border-bottom: 1px solid var(--line); padding: 14px 0;
+}
+.installers a>svg { width: 28px; height: 28px; flex: none; stroke-width: 1.5 }
+.installers strong { display: block; font-size: 18px; font-weight: 590; line-height: 1.45 }
+.installers small { display: block; margin-top: 2px; font-size: 14px; color: var(--quiet) }
+.get {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  gap: 9px; height: 44px; padding: 0 20px; margin-left: auto;
+  color: #fffdf3; background: #134f44; border-radius: 24px; font-size: 15px; font-weight: 550;
+  transition: background-color 180ms, transform 150ms var(--out);
+}
+.get svg { width: 17px; height: 17px; transition: transform 180ms var(--out) }
+.installers a:active .get { transform: scale(.97) }
+.verification { margin: 19px 0 3px; color: var(--quiet); font-size: 14px; line-height: 1.8; text-wrap: pretty }
+.release-links, .release-links a { display: flex; align-items: center; gap: 24px }
+.release-links a { min-height: 44px; gap: 4px; font-size: 14px; font-weight: 550 }
+.release-links svg { width: 15px; height: 15px }
+.answers a, .release-links a:hover { text-decoration: underline; text-underline-offset: .22em }
+[data-night] .get { background: #ffdb9b; color: #143836 }
+@media (hover:hover) and (pointer:fine) {
+  .installers a:hover .get { background: #0b4036 }
+  [data-night] .installers a:hover .get { background: #ffe6b7 }
+  .installers a:hover .get svg { transform: translateY(2px) }
+}
+@media (max-width: 1080px) {
+  .downloads { grid-template-columns: minmax(0,1fr) 45%; gap: 5%; padding-inline: 0 }
+}
+@media (max-width: 780px) {
+  .downloads { grid-template-columns: 100%; gap: 20px; padding-block: 48px }
+  .downloads>img { max-width: 530px; justify-self: center }
+}
+@media (max-width: 600px) {
+  .availability { font-size: 14px; margin-bottom: 18px }
+  .installers a { min-height: 78px; gap: 12px }
+  .installers a>svg { width: 23px; height: 23px }
+  .installers strong { font-size: 17px }
+  .installers small { font-size: 13px }
+  .get { padding-inline: 15px; font-size: 14px; gap: 6px }
+}
+@media (max-width: 374px) {
+  .installers a>svg { display: none }
+  .installers a { gap: 6px }
+  .get { padding-inline: 12px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .installers a:hover .get svg, .installers a:active .get { transform: none }
+}
+
+/* Answers and backup guidance. */
 .questions {
   display: grid; grid-template-columns: 36% minmax(0, 1fr); gap: 5%;
   padding-block: clamp(72px, 7.8vw, 130px);
@@ -174,7 +239,6 @@ h2 { font: 610 clamp(32px, 3vw, 50px)/1.4 var(--serif); letter-spacing: .035em }
 .questions>div:first-child { padding-left: 4%; padding-top: 10px }
 .boat { width: 170px; margin-top: 34px; color: #366756 }
 details { border-bottom: 1px solid var(--line) }
-#release, #download { scroll-margin-top: 24px }
 details:first-child { border-top: 1px solid var(--line) }
 summary {
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
@@ -643,7 +707,7 @@ dialog button:focus-visible { outline-offset: -4px }
         <a href="#paper">纸张风格</a>
         <a href="#questions">常见问题</a>
       </nav>
-      <a class="progress" href="#release"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>发布进度<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-right" aria-hidden="true"><path d="m7 7 10 10"></path><path d="M17 7v10H7"></path></svg></a>
+      <a class="progress" href="#download"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>下载应用<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-right" aria-hidden="true"><path d="m7 7 10 10"></path><path d="M17 7v10H7"></path></svg></a>
       <button class="theme" type="button" aria-pressed="false" aria-label="夜间模式"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button>
       <button class="menu" type="button" aria-label="导航菜单" aria-controls="navigation" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
     </div>
@@ -740,6 +804,29 @@ dialog button:focus-visible { outline-offset: -4px }
         </button>
       </div>
     </section>
+    <section id="download" class="downloads wrap" aria-labelledby="download-title">
+      <div id="release">
+        <p class="edition">v0.7.0<span></span>晨光书桌</p>
+        <h2 id="download-title">下载 Daybreak</h2>
+        <p class="availability">免费使用，无需注册。安装包由 GitHub 提供。</p>
+        <div class="installers">
+          <a href="https://github.com/QunfengLiao/Daybreak-Public/releases/download/v0.7.0/Daybreak_0.7.0_x64-setup.exe" rel="noreferrer" aria-label="下载 Windows x64 安装包，EXE 格式">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg><span><strong>Windows</strong><small>x64 · EXE 安装包</small></span>
+            <span class="get">下载<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></span>
+          </a>
+          <a href="https://github.com/QunfengLiao/Daybreak-Public/releases/download/v0.7.0/Daybreak_0.7.0_universal.dmg" rel="noreferrer" aria-label="下载 Mac 通用安装包，适用 Apple 芯片与 Intel，DMG 格式">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-laptop" aria-hidden="true"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"></path><path d="M20.054 15.987H3.946"></path></svg><span><strong>Mac 通用版</strong><small>Apple 芯片与 Intel · DMG</small></span>
+            <span class="get">下载<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></span>
+          </a>
+        </div>
+        <p class="verification">Windows 版没有发布者证书，Mac 版未经 Apple 公证。首次打开可能收到系统提示，安装前请核对来源。</p>
+        <div class="release-links">
+          <a href="https://github.com/QunfengLiao/Daybreak-Public/releases/tag/v0.7.0" rel="noreferrer">安装说明与校验值<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+          <a href="https://github.com/QunfengLiao/Daybreak-Public/tree/v0.7.0" rel="noreferrer">查看源码<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+        </div>
+      </div>
+      <img src="media/desk.webp" loading="lazy" width="1680" height="1328" alt="手帐合上后，绿色布面封皮落在晨光里的木桌上。点封面回到手记，点左侧日签翻到今天。">
+    </section>
     <section id="questions" class="questions wrap" aria-labelledby="questions-title">
       <div>
         <h2 id="questions-title">常见问题</h2>
@@ -753,9 +840,9 @@ dialog button:focus-visible { outline-offset: -4px }
         </svg>
       </div>
       <div class="answers">
-        <details open id="release">
-          <summary id="download">现在可以下载 Daybreak 吗？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
-          <p>桌面版正在测试，暂未开放下载。首发计划支持 Windows x64 和 macOS。正式发布后，下载地址和更新说明会放在这里。</p>
+        <details>
+          <summary>第一次怎么安装？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
+          <p>在<a href="#download">下载区</a>选择电脑版本。Windows 打开 EXE 按提示安装，Mac 打开 DMG，将 Daybreak 拖进「应用程序」。以前用过开发版或便携版，请先备份手帐并退出旧版。以后可以在「设置 → 软件更新」里检查新版本。</p>
         </details>
         <details>
           <summary>需要注册账号或联网吗？<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></summary>
@@ -875,16 +962,13 @@ document.addEventListener('focusin', e => {
 })
 matchMedia('(max-width: 880px)').onchange = () => toggleMenu(false)
 
-for (const id of ['release', 'birthdays']) {
-  const detail = one('#' + id)
-  const show = () => { detail.open = true }
-  const reveal = () => {
-    if (location.hash === '#' + id || (id === 'release' && location.hash === '#download')) show()
-  }
-  one('a[href="#' + id + '"]').onclick = show
-  window.addEventListener('hashchange', reveal)
-  reveal()
+function showBirthdays() { one('#birthdays').open = true }
+function revealAnswer() {
+  if (location.hash === '#birthdays') showBirthdays()
 }
+one('a[href="#birthdays"]').onclick = showBirthdays
+window.addEventListener('hashchange', revealAnswer)
+revealAnswer()
 
 function showPrint() {
   const index = viewingPaper ? paper : chapter
@@ -1470,7 +1554,7 @@ SOFTWARE.
 
 Daybreak · 标识、插画和展示图
 
-本仓库内 Daybreak 自有的应用标识、三幅内置风景、明信片和虚构示例图按本节说明使用。涉及 `assets/daybreak.svg`、`src-tauri/icons/`、`src/assets/*.svg`、`public/postcards/` 和 `docs/images/`。绘图脚本、皮肤布局与样式中的源代码仍按 MPL-2.0 提供。
+本仓库内 Daybreak 自有的应用标识、三幅内置风景、晨光书桌背景、明信片和虚构示例图按本节说明使用。涉及 `assets/daybreak.svg`、`src-tauri/icons/`、`src/assets/*.svg`、`src/assets/morning-light.webp`、`public/postcards/` 和 `docs/images/`。绘图脚本、皮肤布局与样式中的源代码仍按 MPL-2.0 提供。
 
 - 可以随 Daybreak、修改版或分支构建、使用、修改和再分发这些配套图形，保留本说明。可以在介绍、评测和贡献说明中展示产品画面。
 - 用户可以保存、打印和分享自己生成的日签，无需另行申请许可。使用自己选择的摄影和文字时，请确认有权公开这些内容。
