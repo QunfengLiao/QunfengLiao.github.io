@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 150" fill="none">
+  <defs>
+    <linearGradient id="front" x1="0" y1=".5" x2="1" y2=".3">
+      <stop stop-color="#50a9aa"/><stop offset=".12" stop-color="#2d8086"/><stop offset=".8" stop-color="#21626e"/><stop offset="1" stop-color="#15515d"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2=".6">
+      <stop stop-color="#215565"/><stop offset="1" stop-color="#0a303a"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".18" y1="0" x2=".74" y2="1">
+      <stop stop-color="#fff"/><stop offset=".56" stop-color="#d1f9ed"/><stop offset="1" stop-color="#9bded8"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2=".2">
+      <stop stop-color="#f1fffb"/><stop offset=".56" stop-color="#a8e8db"/><stop offset="1" stop-color="#70b7bb"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2=".91" y2=".45">
+      <stop stop-color="#47c4a9"/><stop offset="1" stop-color="#168478"/>
+    </linearGradient>
+    <g id="tray">
+      <path d="M22 34 81 7l57 26v19q0 3-4 5l-51 23q-3 1.4-6 0L26 57q-4-2-4-5Z" fill="url(#side)" stroke="#81d7ca" stroke-opacity=".64" stroke-width=".9"/>
+      <path d="m22 33 58 25v23l-3-.8L26 57q-4-2-4-5Z" fill="url(#front)"/>
+      <path d="m22 34 58 26 58-26" stroke="url(#edge)" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="m24 30 53-24q3-1.2 6 0l53 24q5 2.5 0 5L83 59q-3 1.2-6 0L24 35q-5-2.5 0-5Z" fill="url(#face)" stroke="#ddfff1" stroke-width="1.4"/>
+      <g transform="matrix(1 .45 0 1 28 41)">
+        <rect width="45" height="11" rx="3" fill="#073039" stroke="#83bdbb" stroke-width=".65"/>
+        <rect width="13" height="3.4" x="4" y="3.8" rx="1.7" fill="#93fbcd"/>
+        <circle cx="34" cy="5.5" r="1.55" fill="#b5ffd6"/>
+        <circle cx="39" cy="5.5" r="1.55" fill="#44cca9"/>
+      </g>
+      <path d="M88 65v7m4-9v7m4-9v7m4-9v7m4-9v7m4-9v7m4-9v7m4-9v7m4-8.8v7m4-9v7m4-9v7m4-9v7" stroke="#509399" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M80 62v16" stroke="#98e1d4" stroke-opacity=".45"/>
+    </g>
+  </defs>
+  <path d="m7 108 69-31q4-2 8 0l69 31q5 2 0 5l-69 32q-4 2-8 0L7 113q-5-3 0-5Z" fill="#195d56" stroke="#77c3a5" stroke-opacity=".44"/>
+  <path d="m7 102 69-31q4-2 8 0l69 31q5 2 0 5l-69 32q-4 2-8 0L7 107q-5-3 0-5Z" fill="#1e7565" stroke="#85ebbc" stroke-width="1.4"/>
+  <path d="m20 104 60-26 60 26-60 28Z" fill="#0d463f" stroke="#56bda0" stroke-width="1.3"/>
+  <use href="#tray" y="46"/>
+  <use href="#tray" y="23"/>
+  <use href="#tray"/>
+  <g transform="matrix(.82 .37 -.82 .37 80 11)">
+    <rect width="57" height="57" rx="12" fill="url(#cover)" stroke="#67beaa" stroke-width="1.5"/>
+    <path d="M8 29h11l5-12 9 24 5-12h11" stroke="white" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

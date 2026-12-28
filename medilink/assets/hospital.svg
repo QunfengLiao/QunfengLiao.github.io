@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 158" fill="none">
+  <defs>
+    <linearGradient id="face" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#def3f2"/></linearGradient>
+    <linearGradient id="side" x2="1" y2="1"><stop stop-color="#84c3c9"/><stop offset="1" stop-color="#4f9b9c"/></linearGradient>
+    <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#2d7584"/><stop offset="1" stop-color="#66cdb9"/></linearGradient>
+    <linearGradient id="leaf" x2="1" y2=".45"><stop stop-color="#90dfac"/><stop offset="1" stop-color="#168e76"/></linearGradient>
+    <path id="window" d="M0 0h8v10H0z" fill="url(#glass)" stroke="#fff" stroke-width=".7"/>
+    <g id="row">
+      <use href="#window"/><use href="#window" x="13"/><use href="#window" x="26"/><use href="#window" x="39"/>
+    </g>
+    <g id="tree">
+      <path d="M0 -1v-21" stroke="#22725e" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-8 -19Q-7 -38 0 -40Q7 -39 8 -19C9 -4 -9 -4 -8 -19" fill="url(#leaf)"/>
+    </g>
+  </defs>
+  <path d="M8 105 103 70 171 102V110L77 151 8 118Z" fill="#70ad9e"/>
+  <path d="M8 105 103 66 171 102 77 143Z" fill="#c8eee1" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m30 68 32-13v49l-32 13z" fill="url(#face)"/>
+  <path d="m30 68 32-13 29 13-31 13z" fill="#fff"/>
+  <path d="M30 68 62 55" stroke="#328b8c" stroke-width="4"/>
+  <g transform="matrix(1 -.405 0 1 35 74)"><use href="#window"/><use href="#window" x="13"/><use href="#window" y="17"/><use href="#window" x="13" y="17"/></g>
+  <path d="M59 48 120 23V106L59 133Z" fill="url(#face)"/>
+  <path d="m59 48-24-12 60-25 25 12z" fill="#fff"/>
+  <path d="m59 48-24-12v29l24 10z" fill="#9ed1d3"/>
+  <path d="m35 36 24 12 61-25" stroke="#308788" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m57 33 37-15 12 5-37 15z" fill="#cbebe9"/>
+  <g transform="matrix(1 -.42 0 1 67 82)">
+    <path fill="#ef6863" d="M19-27h10v9h9v10h-9v9H19v-9h-9v-10h9z"/>
+    <use href="#row" y="6"/>
+    <use href="#row" y="20"/>
+    <path d="M13 49V32H35V49" fill="#19606e"/><path d="M24 33v16" stroke="#bfe4e6" stroke-width="1.5"/>
+    <path d="M10 33H38l-6-4H4z" fill="#69c9bd"/><path d="M10 33H38v3H10z" fill="#208378"/>
+  </g>
+  <path d="M119 59 150 47V94L119 108Z" fill="url(#face)"/>
+  <path d="M119 59 150 47 129 37 119 41Z" fill="white"/>
+  <path d="M119 59 150 47" stroke="#34898a" stroke-width="4"/>
+  <g transform="matrix(1 -.42 0 1 124 66)"><use href="#window"/><use href="#window" x="13"/><use href="#window" y="16"/><use href="#window" x="13" y="16"/></g>
+  <path d="m77 126 11 6 22-9-11-7z" fill="#fff"/>
+  <use href="#tree" x="24" y="112"/><use href="#tree" x="49" y="126"/><use href="#tree" x="156" y="103"/>
+</svg>

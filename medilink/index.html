@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#03241d">
+  <title>医联 MediLink · 跨院病历共享与授权调阅</title>
+  <meta name="description" content="医生按任职共享转诊病历，患者按需授权跨院复诊。用虚构资料体验病历调阅、授权撤销和 K3s 三节点故障恢复模拟。">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="architecture.css">
+  <script src="site.js" defer></script>
+  <script src="scenes.js" defer></script>
+  <script src="playback.js" defer></script>
+  <script src="demo.js" defer></script>
+  <script src="fame.js" defer></script>
+  <script src="kpabe.js" defer></script>
+  <script src="motion.js" defer></script>
+  <script src="privacy.js" defer></script>
+  <script src="cluster.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true"><defs>
+<symbol id="ic-Play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+<symbol id="ic-Pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></symbol>
+<symbol id="ic-X" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="ic-Menu" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol>
+<symbol id="ic-Laptop" viewBox="0 0 24 24"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/></symbol>
+<symbol id="ic-ChevronDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="ic-FileText" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="ic-Image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="ic-Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="ic-ShieldCheck" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="ic-Fingerprint" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></symbol>
+<symbol id="ic-KeyRound" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+<symbol id="ic-Cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+<symbol id="ic-Hospital" viewBox="0 0 24 24"><path d="M12 7v4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M14 9h-4"/><path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/><path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16"/></symbol>
+<symbol id="ic-UserRound" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+<symbol id="ic-CircleCheck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="ic-LockKeyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></symbol>
+<symbol id="ic-LockKeyholeOpen" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect width="18" height="12" x="3" y="10" rx="2"/><path d="M7 10V7a5 5 0 0 1 9.33-2.5"/></symbol>
+<symbol id="ic-PlayCircle" viewBox="0 0 24 24"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/><circle cx="12" cy="12" r="10"/></symbol>
+<symbol id="ic-RotateCcw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="ic-FileHeart" viewBox="0 0 24 24"><path d="M13 22h5a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v7"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M3.62 18.8A2.25 2.25 0 1 1 7 15.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a1 1 0 0 1-1.507 0z"/></symbol>
+<symbol id="ic-Stethoscope" viewBox="0 0 24 24"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></symbol>
+<symbol id="ic-FolderOpen" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="ic-Activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+<symbol id="ic-ClipboardList" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+<symbol id="ic-PanelsTopLeft" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></symbol>
+<symbol id="ic-SquareActivity" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M17 12h-2l-2 5-2-10-2 5H7"/></symbol>
+<symbol id="ic-RefreshCw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="ic-ReceiptText" viewBox="0 0 24 24"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol>
+<symbol id="ic-BookOpen" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+<symbol id="ic-Maximize2" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></symbol>
+<symbol id="ic-FileCheck2" viewBox="0 0 24 24"><path d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="m14 20 2 2 4-4"/></symbol>
+<symbol id="ic-Monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+<symbol id="ic-Smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="ic-FileLock2" viewBox="0 0 24 24"><path d="M4 9.8V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 17v-2a2 2 0 0 0-4 0v2"/><rect width="8" height="5" x="3" y="17" rx="1"/></symbol>
+<symbol id="ic-BadgeCheck" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="ic-CircleAlert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+<symbol id="ic-ScanLine" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+<symbol id="ic-Eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="ic-Copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="ic-UserRoundCheck" viewBox="0 0 24 24"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/></symbol>
+<symbol id="ic-windows11" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/></g></symbol>
+<symbol id="ic-apple" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></g></symbol>
+<symbol id="ic-linux" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></g></symbol>
+<symbol id="ic-android" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></g></symbol>
+<symbol id="ic-github" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></g></symbol>
+<symbol id="ic-LayoutGrid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="ic-Inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+<symbol id="ic-Share2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+<symbol id="ic-CheckCheck" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol>
+<symbol id="ic-ShieldPlus" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M9 12h6"/><path d="M12 9v6"/></symbol>
+<symbol id="ic-MousePointer2" viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></symbol>
+<symbol id="ic-Power" viewBox="0 0 24 24"><path d="M12 2v10M6.3 5.8a9 9 0 1 0 11.4 0"/></symbol>
+<symbol id="ic-Database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">跳到正文</a>
+<a class="announcement" href="#architecture"><span lang="en">MediLink</span><svg class="ic" aria-hidden="true"><use href="#ic-Activity"></use></svg>体验三节点故障恢复模拟</a>
+<header class="masthead" id="mast">
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="医联 MediLink 首页"><img src="assets/mark.svg" class="mark" alt="" width="44" height="44"><span class="brand-type"><i lang="en">MediLink</i><span>医联</span></span></a>
+    <nav aria-label="主导航" id="navigation">
+      <a href="#tour">工作台</a>
+      <a href="#demo">跨院转诊</a>
+      <a href="#kpabe">患者授权</a>
+      <a href="#fame">文件共享</a>
+      <a href="#privacy">隐私保护</a>
+      <a href="#architecture">高可用架构</a>
+      <a href="#faq">常见问题</a>
+      <a class="mobile-source" href="https://github.com/QunfengLiao/file-encrypt" rel="noopener noreferrer" target="_blank"><svg class="ic" aria-hidden="true"><use href="#ic-github"></use></svg> GitHub</a>
+    </nav>
+    <div class="bar-tools">
+      <a class="source" href="https://github.com/QunfengLiao/file-encrypt" rel="noopener noreferrer" target="_blank"><svg class="ic" aria-hidden="true"><use href="#ic-github"></use></svg>GitHub</a>
+      <a class="top-download" href="#download">下载客户端</a>
+      <button class="menu" id="menu" aria-label="打开导航" aria-expanded="false" aria-controls="navigation"><svg class="ic" aria-hidden="true"><use href="#ic-Menu"></use></svg><svg class="ic" aria-hidden="true"><use href="#ic-X"></use></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" id="home" aria-labelledby="main-title">
+    <video id="consultation" class="hero-photo" muted loop playsinline preload="metadata" disablepictureinpicture poster="assets/consultation.webp" src="assets/consultation.mp4" aria-label="医生与患者交谈的无声合成短片"></video>
+    <button class="film-toggle" id="hero-play" aria-label="播放会诊背景" aria-controls="consultation"><svg class="ic filled" aria-hidden="true"><use href="#ic-Pause"></use></svg><svg class="ic filled" aria-hidden="true"><use href="#ic-Play"></use></svg></button>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="wrap intro">
+      <h1 id="main-title"><span>跨院共享病历，</span><em>谁能看，由你决定。</em></h1>
+      <p class="lead">转诊时，医生按任职设置调阅条件。<br>复诊时，患者选定医生、报告和授权期限。</p>
+      <div class="hero-ctas">
+        <a class="btn primary" href="#tour">体验工作台 <svg class="ic" aria-hidden="true"><use href="#ic-PanelsTopLeft"></use></svg></a>
+        <button class="btn ghost" id="open-film" aria-haspopup="dialog"><svg class="ic filled" aria-hidden="true"><use href="#ic-Play"></use></svg>观看短片<span>00:18</span></button>
+      </div>
+    </div>
+    <div class="capabilities">
+      <p>从跨院转诊到复诊<button class="film-toggle active" id="ribbon-play" aria-label="暂停功能列表滚动"><svg class="ic filled" aria-hidden="true"><use href="#ic-Pause"></use></svg><svg class="ic filled" aria-hidden="true"><use href="#ic-Play"></use></svg></button></p>
+      <div class="ribbon"><div class="stripe">
+        <ul><li><svg class="ic" aria-hidden="true"><use href="#ic-FileHeart"></use></svg>跨院转诊</li><li><svg class="ic" aria-hidden="true"><use href="#ic-FolderOpen"></use></svg>病历归档</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Fingerprint"></use></svg>患者授权</li><li><svg class="ic" aria-hidden="true"><use href="#ic-FileLock2"></use></svg>本机加密</li><li><svg class="ic" aria-hidden="true"><use href="#ic-BadgeCheck"></use></svg>任职核验</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Cloud"></use></svg>密文托管</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Activity"></use></svg>三节点部署方案</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Share2"></use></svg>文件共享</li></ul>
+        <ul aria-hidden="true"><li><svg class="ic" aria-hidden="true"><use href="#ic-FileHeart"></use></svg>跨院转诊</li><li><svg class="ic" aria-hidden="true"><use href="#ic-FolderOpen"></use></svg>病历归档</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Fingerprint"></use></svg>患者授权</li><li><svg class="ic" aria-hidden="true"><use href="#ic-FileLock2"></use></svg>本机加密</li><li><svg class="ic" aria-hidden="true"><use href="#ic-BadgeCheck"></use></svg>任职核验</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Cloud"></use></svg>密文托管</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Activity"></use></svg>三节点部署方案</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Share2"></use></svg>文件共享</li></ul>
+        <ul aria-hidden="true"><li><svg class="ic" aria-hidden="true"><use href="#ic-FileHeart"></use></svg>跨院转诊</li><li><svg class="ic" aria-hidden="true"><use href="#ic-FolderOpen"></use></svg>病历归档</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Fingerprint"></use></svg>患者授权</li><li><svg class="ic" aria-hidden="true"><use href="#ic-FileLock2"></use></svg>本机加密</li><li><svg class="ic" aria-hidden="true"><use href="#ic-BadgeCheck"></use></svg>任职核验</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Cloud"></use></svg>密文托管</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Activity"></use></svg>三节点部署方案</li><li><svg class="ic" aria-hidden="true"><use href="#ic-Share2"></use></svg>文件共享</li></ul>
+      </div></div>
+    </div>
+  </section>
+  <section class="reel" id="tour" aria-labelledby="tour-title">
+    <div class="wrap reel-intro">
+      <h2 id="tour-title">25 秒，看懂一次跨院共享</h2>
+      <p id="tour-caption">输入同一个病历编号，为什么只有一位医生能打开？</p>
+      <div class="reel-options">
+        <div class="tour-switch" role="group" aria-label="选择演示视频">
+          <button data-film="referral" aria-pressed="true"><span>CP-ABE </span>跨院转诊</button>
+          <button data-film="kpabe" aria-pressed="false"><span>KP-ABE </span>患者授权</button>
+          <button data-film="fame" aria-pressed="false"><span>FAME </span>文件共享</button>
+        </div>
+        <a class="btn outline" id="try-tour" href="#demo"><svg class="ic" aria-hidden="true"><use href="#ic-MousePointer2"></use></svg>我来试试</a>
+      </div>
+    </div>
+    <div class="scroll-space" data-track="referral"></div>
+    <template id="player-template">
+      <div class="pin">
+        <div class="showcase" id="showcase" role="region" aria-label="医联客户端操作预览，使用虚构示例数据">
+        <div class="stage">
+      <div class="console">
+        <aside class="desk-side">
+          <div class="desk-insignia"><img src="assets/mark.svg" alt="医联" width="42" height="42"></div>
+          <div class="desk-hospital"><svg class="ic" aria-hidden="true"><use href="#ic-Hospital"></use></svg><div><b>市第一人民医院</b><small>心血管内科</small></div><svg class="ic" aria-hidden="true"><use href="#ic-LockKeyhole"></use></svg></div>
+          <div class="desk-label">工作空间</div>
+          <div class="desk-switch" role="group" aria-label="切换客户端预览">
+            <button aria-label="会诊工作台" data-view="0" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#ic-LayoutGrid"></use></svg><span data-short="工作台">会诊工作台</span></button>
+            <button aria-label="病例资料库" data-view="1" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-FolderOpen"></use></svg><span data-short="资料库">病例资料库</span></button>
+            <button aria-label="发起的共享" data-view="2" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-Share2"></use></svg><span data-short="我的共享">发起的共享</span></button>
+            <button aria-label="我的任职与权限" data-view="3" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-BadgeCheck"></use></svg><span data-short="任职权限">我的任职与权限</span></button>
+          </div>
+        </aside>
+        <div class="desk-main">
+          <div class="desk-top"><strong id="desk-title" class="desk-title">会诊工作台</strong>
+            <div class="demo-identity"><span>演示账号</span><i>赵</i>赵医生</div>
+          </div>
+          <div class="desk-content">
+            <div class="view studio-view" data-pane="0">
+              <div class="studio">
+                <button class="screen-media" id="watch-preview" aria-label="放大观看转诊操作演示" aria-haspopup="dialog">
+                  <video muted playsinline loop preload="metadata" disablepictureinpicture poster="assets/walkthrough.jpg" id="teaser" aria-hidden="true"></video>
+                  <span><svg class="ic" aria-hidden="true"><use href="#ic-Maximize2"></use></svg></span>
+                </button>
+                <div class="transport" role="group" aria-label="短片播放控制">
+                  <button id="playback" class="playback" aria-label="播放工作台短片"><svg class="ic filled" aria-hidden="true"><use href="#ic-Pause"></use></svg><svg class="ic filled" aria-hidden="true"><use href="#ic-Play"></use></svg></button>
+                  <input id="seek" class="seek" type="range" min="0" max="25" step="0.01" value="0" aria-label="拖动查看工作台操作">
+                  <span class="clock" aria-hidden="true"><span id="elapsed" class="elapsed">00:00</span> / 00:25</span>
+                </div>
+              </div>
+
+            </div>
+            <div class="view other-view" data-pane="1" hidden>
+              <div class="sample-title"><b>转诊资料</b><a href="#demo">选择资料演示</a></div>
+              <div class="sample-row"><svg class="ic" aria-hidden="true"><use href="#ic-FileText"></use></svg><strong>转诊病历摘要.pdf</strong><span>文档</span><small>328 KB</small></div><div class="sample-row"><svg class="ic" aria-hidden="true"><use href="#ic-Image"></use></svg><strong>胸部影像.jpg</strong><span>医学图片</span><small>2.4 MB</small></div><div class="sample-row"><svg class="ic" aria-hidden="true"><use href="#ic-ClipboardList"></use></svg><strong>检查报告.pdf</strong><span>文档</span><small>610 KB</small></div>
+            </div>
+            <div class="view other-view" data-pane="2" hidden>
+              <div class="sample-title"><b>共享记录</b><a href="#fame">体验文件共享</a></div>
+              <div class="sample-row"><svg class="ic" aria-hidden="true"><use href="#ic-FileHeart"></use></svg><strong>转诊病历摘要.pdf</strong><span>心血管内科</span><small>已调阅</small></div>
+              <div class="sample-row"><svg class="ic" aria-hidden="true"><use href="#ic-FileText"></use></svg><strong>会诊安排.txt</strong><span>文件共享</span><small>已共享</small></div>
+            </div>
+            <div class="view other-view" data-pane="3" hidden>
+              <div class="sample-title"><b>我的任职</b><a href="#privacy">了解调阅条件</a></div>
+              <div class="sample-badge"><img src="assets/mark.svg" width="48" height="48" alt=""><div><b>赵医生 · 主治医师</b><p>市第一人民医院　心血管内科</p></div><span><svg class="ic" aria-hidden="true"><use href="#ic-BadgeCheck"></use></svg>在岗</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+        </div>
+        <aside class="chapters" aria-label="操作视频章节">
+          <div><h3>转诊流程</h3><span>00:25</span></div>
+          <ol><li><button type="button" data-cut="0" class="cut"><span class="dot"></span>选择病历资料</button></li>
+            <li><button type="button" data-cut="1" class="cut"><span class="dot"></span>设置调阅条件</button></li>
+            <li><button type="button" data-cut="2" class="cut"><span class="dot"></span>生成病历编号</button></li>
+            <li><button type="button" data-cut="3" class="cut"><span class="dot"></span>接诊医生调阅</button></li>
+            <li><button type="button" data-cut="4" class="cut"><span class="dot"></span>切换身份验证</button></li></ol>
+          <a href="#demo">体验转诊演示 <svg class="ic" aria-hidden="true"><use href="#ic-MousePointer2"></use></svg></a>
+        </aside>
+        </div>
+      </div>
+    </template>
+  </section>
+  <section id="demo" class="demo-section section" aria-labelledby="demo-title">
+    <div class="wrap">
+      <div class="demo-heading">
+        <div><p class="eyebrow">CP-ABE 跨院转诊</p><h2 id="demo-title">同一个病历编号，<span>谁能打开病历？</span></h2>
+          <p class="scenario">转诊医生选定医院、科室和职称。换一位医生试试，看看任职如何影响调阅结果。</p></div>
+        <button class="btn outline" id="auto" aria-expanded="false" aria-controls="demo-practice"><svg class="ic" aria-hidden="true"><use href="#ic-MousePointer2"></use></svg>亲自操作</button>
+      </div>
+      <div class="walk" id="demo-practice" hidden>
+        <div class="steps">
+          <div class="step-list" role="group" aria-label="转诊步骤">
+            <button class="step" data-step="0"><span class="step-icon"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-FolderOpen"></use></svg></span><span><b>选择病历</b><span class="step-note">从资料库勾选要共享的病历和影像。</span></span></button>
+            <button class="step" data-step="1"><span class="step-icon"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-ShieldCheck"></use></svg></span><span><b>设置权限</b><span class="step-note">选定医院、科室和职称，生成病历编号。</span></span></button>
+            <button class="step" data-step="2"><span class="step-icon"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-UserRoundCheck"></use></svg></span><span><b>按编号调阅</b><span class="step-note">切换医生身份，比较调阅结果。</span></span></button>
+          </div>
+          <p class="demo-note"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-CircleAlert"></use></svg>使用虚构资料演示，无需登录。</p>
+        </div>
+        <div class="workspace" id="workbench">
+          <div class="app-frame">
+            <div class="windowbar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-name">医联 MediLink</span><button id="restart" title="重置演示"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-RotateCcw"></use></svg>重置</button></div>
+            <div id="screen" class="practice-screen"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sr" role="status" id="announce"></div>
+    </div>
+    <div class="demo-cinema">
+      <div class="scroll-space" data-track="referral"></div>
+    </div>
+  </section>
+  <section id="kpabe" class="demo-section section" aria-labelledby="kpabe-title">
+    <div class="wrap">
+      <div class="demo-heading">
+        <div><p class="eyebrow">KP-ABE 患者授权</p><h2 id="kpabe-title">跨院复诊，<span>这次分享哪几份报告？</span></h2>
+          <p class="scenario">林女士在两家医院做过检查。试着调整归档截止时间，看看赵医生能调阅哪些报告。</p></div>
+        <button class="btn outline" id="kpabe-auto" aria-expanded="false" aria-controls="kpabe-practice"><svg class="ic" aria-hidden="true"><use href="#ic-MousePointer2"></use></svg>亲自操作</button>
+      </div>
+      <div class="walk" id="kpabe-practice" hidden>
+        <div class="steps">
+          <div class="step-list" role="group" aria-label="患者授权步骤">
+            <button class="step" data-step="0"><span class="step-icon"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-FileLock2"></use></svg></span><span><b>归档病历</b><span class="step-note">医生加密归档，患者在「我的病历」查看各院报告。</span></span></button>
+            <button class="step" data-step="1"><span class="step-icon"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-Fingerprint"></use></svg></span><span><b>患者授权</b><span class="step-note">患者可主动授权，或审核医生的申请，选择一份或多份报告。</span></span></button>
+            <button class="step" data-step="2"><span class="step-icon"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-ScanLine"></use></svg></span><span><b>授权调阅</b><span class="step-note">医生逐份解密查看。患者撤销后，再试一次调阅。</span></span></button>
+          </div>
+          <p class="demo-note"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-CircleAlert"></use></svg>使用虚构病历模拟签署和解密，无需登录。</p>
+        </div>
+        <div class="workspace" id="kpabe-bench">
+          <div class="app-frame">
+            <div class="windowbar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-name">医联 MediLink</span><button id="kpabe-restart" title="重置演示"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-RotateCcw"></use></svg>重置</button></div>
+            <div id="kpabe-screen" class="practice-screen"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sr" role="status" id="kpabe-announce"></div>
+    </div>
+    <div class="demo-cinema">
+      <div class="scroll-space" data-track="kpabe"></div>
+    </div>
+  </section>
+  <section id="fame" class="demo-section section" aria-labelledby="fame-title">
+    <div class="wrap">
+      <div class="demo-heading">
+        <div><p class="eyebrow">FAME 文件共享</p><h2 id="fame-title">一份会诊安排，<span>哪些同事能收到？</span></h2>
+          <p class="scenario">把「满足全部」切换为「满足任一」，看看哪些同事会收到这份文件。</p></div>
+        <button class="btn outline" id="fame-auto" aria-expanded="false" aria-controls="fame-practice"><svg class="ic" aria-hidden="true"><use href="#ic-MousePointer2"></use></svg>亲自操作</button>
+      </div>
+      <div class="walk" id="fame-practice" hidden>
+        <div class="steps">
+          <div class="step-list" role="group" aria-label="文件共享步骤">
+            <button class="step" data-step="0"><span class="step-icon"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-FolderOpen"></use></svg></span><span><b>选择文件</b><span class="step-note">勾选普通文件，点击「安全共享」。</span></span></button>
+            <button class="step" data-step="1"><span class="step-icon"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-ShieldCheck"></use></svg></span><span><b>接收范围</b><span class="step-note">组合科室和职称，匹配接收人。</span></span></button>
+            <button class="step" data-step="2"><span class="step-icon"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-Inbox"></use></svg></span><span><b>解密下载</b><span class="step-note">在「接收的共享」中直接解密下载。</span></span></button>
+          </div>
+          <p class="demo-note"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-CircleAlert"></use></svg>普通文件无需病历编号。演示仅使用虚构文件。</p>
+        </div>
+        <div class="workspace" id="fame-bench">
+          <div class="app-frame">
+            <div class="windowbar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-name">医联 MediLink</span><button id="fame-restart" title="重置演示"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-RotateCcw"></use></svg>重置</button></div>
+            <div id="fame-screen" class="practice-screen"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sr" role="status" id="fame-announce"></div>
+    </div>
+    <div class="demo-cinema">
+      <div class="scroll-space" data-track="fame"></div>
+    </div>
+  </section>
+  <section class="section privacy" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap data-flow">
+      <div class="flow-head">
+        <p class="eyebrow">隐私保护</p>
+        <h2 id="privacy-title">医疗云能看到什么？</h2>
+        <div class="flow-switch" role="group" aria-label="选择病历共享方式">
+          <button type="button" aria-pressed="true" data-flow="referral" aria-controls="flow-referral">跨院转诊</button>
+          <button type="button" aria-pressed="false" data-flow="archive" aria-controls="flow-archive">病历归档</button>
+        </div>
+      </div>
+      <figure class="flow-figure" aria-label="桌面端、院端与医疗云之间的数据流">
+        <div class="flow-map" aria-hidden="true">
+          <svg class="flow-paths" viewBox="0 0 600 428" fill="none" preserveAspectRatio="none">
+            <defs>
+              <marker id="flow-arrow" orient="auto" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5"><path d="M1 1 9 5 1 9" fill="none" stroke="#167965" stroke-width="2"/></marker>
+            </defs>
+            <path d="M210 315Q122 286 122 202M377 315Q478 286 478 202M204 101H396" class="flow-base"/>
+            <path id="flow-track" marker-end="url(#flow-arrow)" d="M377 315Q478 286 478 202" pathLength="1"/>
+            <use href="#flow-track" class="flow-signal" marker-end="none"/>
+          </svg>
+          <div class="flow-place flow-hospital"><img src="assets/hospital.svg" width="180" height="158" alt=""><b>院端服务</b></div>
+          <div class="flow-place flow-cloud"><img src="assets/cloud.svg" width="180" height="158" alt=""><b>医疗云</b></div>
+          <div class="flow-place flow-device"><img src="assets/terminal.svg" width="180" height="158" alt=""><b id="flow-actor">转诊医生的电脑</b></div>
+          <div class="flow-message"><svg class="ic" aria-hidden="true"><use href="#ic-FileLock2"></use></svg><span id="flow-packet">加密病历</span></div>
+        </div>
+        <figcaption>
+          <span id="flow-route">转诊医生将密文上传到医疗云</span>
+          <button type="button" id="flow-play" aria-label="播放数据流" title="播放数据流"><svg class="ic filled" aria-hidden="true"><use href="#ic-Pause"></use></svg><svg class="ic filled" aria-hidden="true"><use href="#ic-Play"></use></svg></button>
+        </figcaption>
+      </figure>
+      <div class="flow-copy" id="flow-referral">
+        <p><strong>CP-ABE 部分策略隐藏</strong>。医疗云能看到「医院、科室、职称」这些条件名称和组合方式，看不到指定的是哪家医院、哪个科室、什么职称。</p>
+        <div class="flow-steps" role="group" aria-label="转诊数据流步骤">
+          <button data-route="publish" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#ic-FileLock2"></use></svg><span><b>发起医生在本机加密</b>设置条件并上传密文，取得病历编号。</span></button>
+          <button data-route="role" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-BadgeCheck"></use></svg><span><b>院端核验接诊医生的任职</b>核实有效任职，签发相应凭据。</span></button>
+          <button data-route="open" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-Laptop"></use></svg><span><b>接诊医生按编号调阅</b>医疗云协助计算，医生在本机核验并解密病历。</span></button>
+        </div>
+      </div>
+      <div class="flow-copy" id="flow-archive" hidden>
+        <p><strong>KP-ABE 全属性隐藏</strong>。归档时，医学属性的名称和取值都以密文形式交给医疗云。筛选时，医疗云能看到匹配结果和报告数量。</p>
+        <div class="flow-steps" role="group" aria-label="归档数据流步骤">
+          <button data-route="store" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#ic-FolderOpen"></use></svg><span><b>医生加密归档</b>院端把已加密的报告交给医疗云保存。</span></button>
+          <button data-route="sign" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-Fingerprint"></use></svg><span><b>患者签署授权</b>患者指定医生、报告范围和期限，院端核验签名。</span></button>
+          <button data-route="read" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#ic-FileCheck2"></use></svg><span><b>接诊医生逐份调阅</b>院端复核授权，医疗云协助筛选，医生在本机解密。</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section architecture" id="architecture" aria-labelledby="architecture-title">
+    <div class="wrap">
+      <div class="cluster-head">
+        <p class="eyebrow">K3s 三节点高可用方案</p>
+        <h2 id="architecture-title">一台服务器离线，<span>病历还能调阅吗？</span></h2>
+        <p>点击任意节点模拟离线。服务恢复后，换两位医生试读同一份报告。</p>
+      </div>
+      <div class="lab" id="lab" data-phase="ready">
+        <div class="topology">
+          <div class="ingress">
+            <svg viewBox="0 0 600 136" preserveAspectRatio="none" class="uplinks" aria-hidden="true" fill="none">
+              <defs>
+                <path id="link-0" d="M300 29V36Q300 45 289 45H169Q158 45 158 56V88Q158 105 144 105H114Q100 105 100 119V136"/>
+                <path id="link-1" d="M300 29V36Q300 45 311 45H431Q442 45 442 56V88Q442 105 456 105H486Q500 105 500 119V136"/>
+              </defs>
+              <g data-channel="0"><use href="#link-0"/><use class="packet" href="#link-0"/></g>
+              <g data-channel="1"><use href="#link-1"/><use class="packet" href="#link-1"/></g>
+            </svg>
+            <span class="endpoint"><svg class="ic" aria-hidden="true"><use href="#ic-ShieldCheck"></use></svg>HTTPS 业务入口</span>
+            <span class="gate" data-gateway="0">网关 1</span>
+            <span class="gate" data-gateway="1">网关 2</span>
+          </div>
+          <div class="machines" role="group" aria-label="选择一台服务器模拟离线">
+            <svg class="peer-links" viewBox="0 0 600 128" preserveAspectRatio="none" aria-hidden="true">
+              <path id="peers" d="M101 64H499"/>
+            </svg>
+            <button type="button" class="machine" data-node="0" aria-label="模拟节点 A 离线">
+              <span class="machine-art"><img width="160" height="150" alt="" src="assets/server.svg"><span class="machine-light"></span></span>
+              <span class="machine-label">节点 A</span>
+              <span class="machine-app">MySQL</span>
+              <span class="machine-action"><svg class="ic" aria-hidden="true"><use href="#ic-Power"></use></svg><span>模拟离线</span></span>
+            </button>
+            <button type="button" class="machine" data-node="1" aria-label="模拟节点 B 离线">
+              <span class="machine-art"><img width="160" height="150" alt="" src="assets/server.svg"><span class="machine-light"></span></span>
+              <span class="machine-label">节点 B</span>
+              <span class="machine-app">院端、Redis</span>
+              <span class="machine-action"><svg class="ic" aria-hidden="true"><use href="#ic-Power"></use></svg><span>模拟离线</span></span>
+            </button>
+            <button type="button" class="machine" data-node="2" aria-label="模拟节点 C 离线">
+              <span class="machine-art"><img width="160" height="150" alt="" src="assets/server.svg"><span class="machine-light"></span></span>
+              <span class="machine-label">节点 C</span>
+              <span class="machine-app">医疗云、RocketMQ</span>
+              <span class="machine-action"><svg class="ic" aria-hidden="true"><use href="#ic-Power"></use></svg><span>模拟离线</span></span>
+            </button>
+          </div>
+          <div class="replication">
+            <div class="volumes" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="volume-text"><svg class="ic" aria-hidden="true"><use href="#ic-Database"></use></svg><span>Longhorn 存储副本</span><strong id="volume-count">3 / 3</strong></div>
+          </div>
+          <p class="cluster-note">每台都运行 K3s Server 和嵌入式 etcd。图中服务位置为示例。</p>
+        </div>
+        <div class="lab-panel">
+          <div class="lab-bar">
+            <span><svg class="ic" aria-hidden="true"><use href="#ic-Activity"></use></svg>故障恢复模拟</span>
+            <button id="lab-reset" type="button"><svg class="ic" aria-hidden="true"><use href="#ic-RotateCcw"></use></svg>重置</button>
+          </div>
+          <div class="lab-state" role="status" aria-atomic="true">
+            <h3 id="lab-title">三个节点均在线</h3>
+            <p id="lab-copy">两个网关分布在不同节点上。每个数据卷在三台服务器上各有一份副本。</p>
+          </div>
+          <div class="lab-actions">
+            <button type="button" class="lab-primary" id="lab-action">模拟节点 B 离线</button>
+            <span class="phase-line" aria-hidden="true"></span>
+          </div>
+          <div class="record-check">
+            <div class="record-head">
+              <svg class="ic" aria-hidden="true"><use href="#ic-FileHeart"></use></svg>
+              <div><h3>心电图报告</h3><p>ECG-032 · 第 2 版 · 虚构病历</p></div>
+            </div>
+            <div role="group" class="readers" aria-label="选择调阅医生">
+              <button type="button" data-reader-id="zhao" aria-pressed="true">赵医生<span>授权有效</span></button>
+              <button type="button" data-reader-id="xu" aria-pressed="false">许医生<span>授权已撤销</span></button>
+            </div>
+            <button type="button" class="read-record" id="lab-read" aria-controls="lab-result"><svg class="ic" aria-hidden="true"><use href="#ic-Eye"></use></svg><span>调阅报告</span></button>
+            <div id="lab-result" role="status" aria-atomic="true"></div>
+          </div>
+        </div>
+      </div>
+      <div class="lab-notes">
+        <p><svg class="ic" aria-hidden="true"><use href="#ic-CircleAlert"></use></svg><span>仅在浏览器中模拟。已完成本机单节点恢复验证，三机断机接管仍待实测。</span></p>
+        <details>
+          <summary>查看部署与验证细节<span aria-hidden="true"></span></summary>
+          <div class="lab-spec">
+            <div><h3>集群如何保持可管理？</h3><p>三个 etcd 成员中，剩余两个仍能互通时可以维持多数派。业务能否恢复还取决于入口、可用资源和存储。</p></div>
+            <div><h3>为什么调阅可能中断？</h3><p>院端、医疗云和 MySQL 当前各用一个实例。故障后要先隔离原节点，再挂载原卷、重启服务并检查就绪状态，必要时由运维人员介入。</p></div>
+            <div><h3>实机演练要验证什么？</h3><p>保持故障机离线，从原地址重新登录，读取旧病历、保存新资料、复验撤销结果并记录用时。节点回归后还要核对三份副本。</p></div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+  <section id="download" class="section downloads" aria-labelledby="download-title">
+    <div class="wrap download-inner">
+      <p class="eyebrow">客户端下载</p>
+      <h2 id="download-title">在你的设备上使用医联</h2>
+      <p class="install-note">安装包仅包含桌面客户端。登录前，请确认院端和医疗云服务已启动。<br>没有部署环境也可以在本页<a href="#tour">体验虚构病例</a>。</p>
+      <div class="platforms" role="group" aria-label="选择客户端平台">
+        <button data-platform="0" aria-pressed="false"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-windows11"></use></svg>Windows</button>
+        <button data-platform="1" aria-pressed="false"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-apple"></use></svg>macOS</button>
+        <button data-platform="2" aria-pressed="false"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-linux"></use></svg>Linux</button>
+        <button data-platform="3" aria-pressed="false"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-android"></use></svg>Android</button>
+      </div>
+      <div id="release" aria-live="polite"></div>
+      <div class="resources"><a id="release-page" href="https://github.com/QunfengLiao/file-encrypt/releases/tag/v1.1.0" rel="noopener noreferrer" target="_blank"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-github"></use></svg>GitHub v1.1.0</a><a id="checksums" href="https://github.com/QunfengLiao/file-encrypt/releases/download/v1.1.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA-256 校验</a><a href="https://github.com/QunfengLiao/file-encrypt/blob/v1.1.0/LOCAL-RUN.md" target="_blank" rel="noopener noreferrer"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-BookOpen"></use></svg>v1.1.0 本地运行指南</a></div>
+    </div>
+  </section>
+  <section id="faq" class="section questions" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <div><p class="eyebrow">使用帮助</p><h2 id="faq-title">常见问题</h2></div>
+      <div class="faq-list">
+        <details><summary>拿到病历编号就能查看病历吗？<span aria-hidden="true"></span></summary><p>编号或调阅链接用于查找病历。接诊医生还需具备转诊医生指定的有效任职，并使用对应的个人密钥在本机解密。</p></details>
+        <details><summary>普通文件也需要病历编号吗？<span aria-hidden="true"></span></summary><p>不需要。在病例资料库选择文件，设置接收范围并点击「加密并共享」。符合条件的账号会在「接收的共享」中看到文件，可用个人属性密钥在本机解密。<a href="#fame">体验 FAME 文件共享</a></p></details>
+        <details><summary>授权后，医生能看见我以后的报告吗？<span aria-hidden="true"></span></summary><p>单份授权只允许查看指定版本。范围授权只包括符合医学条件、在截止时刻或之前归档的有效报告。撤销后不能再在线调阅，已经保存的副本无法收回。<a href="#kpabe">体验患者授权</a></p></details>
+        <details><summary>能在这个网站上传病历吗？<span aria-hidden="true"></span></summary><p>官网只提供虚构资料演示，不能上传或调阅真实病历。转诊业务需要使用连接到已部署服务的医联客户端。</p></details>
+        <details><summary>医生转岗后，还能调阅以前的病历吗？<span aria-hidden="true"></span></summary><p>再次在线调阅时，系统会核验当前生效的任职。如果新岗位不满足原条件，就无法重新调阅。已经保存到本机的文件不受影响。</p></details>
+        <details><summary>下载客户端后可以直接使用吗？<span aria-hidden="true"></span></summary><p>安装版需要配套的院端和医疗云服务。v1.1.0 默认连接本机，先按运行指南启动两项服务，再使用相应账号登录。连接远程环境需使用支持服务地址配置的客户端版本。</p></details>
+        <details><summary>三节点方案已经通过断机测试了吗？<span aria-hidden="true"></span></summary><p>已验证本机单节点重启后能用原存储卷恢复数据。三台服务器逐一断机、跨机接管和业务恢复用时仍待实测。<a href="#architecture">查看故障恢复模拟</a></p></details>
+        <details><summary>在哪里查看源码与部署说明？<span aria-hidden="true"></span></summary><p>GitHub 仓库提供桌面客户端、服务端与加密工具源码。新版本请查阅对应版本的运行说明。 <a href="https://github.com/QunfengLiao/file-encrypt#readme" target="_blank" rel="noopener noreferrer">查看项目说明</a></p></details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap foot"><a href="#home" class="brand" aria-label="返回医联首页"><img src="assets/mark.svg" class="mark" alt="" width="44" height="44"><span class="brand-type"><i lang="en">MediLink</i><span>医联</span></span></a>
+  <div class="foot-nav"><a href="#demo">跨院转诊</a><a href="#kpabe">患者授权</a><a href="#fame">文件共享</a><a href="#privacy">隐私保护</a><a href="#architecture">高可用架构</a><a href="#download">下载客户端</a><a href="#faq">常见问题</a><a href="https://github.com/QunfengLiao/file-encrypt" rel="noopener noreferrer" target="_blank"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-github"></use></svg> GitHub</a></div>
+</div></footer>
+<dialog id="movie" aria-labelledby="film-title">
+  <div class="movie-bar"><h2 id="film-title">跨院会诊 · 医联 MediLink</h2><button id="close-film" aria-label="关闭短片"><svg class="ic " aria-hidden="true" focusable="false"><use href="#ic-X"></use></svg></button></div>
+  <video id="film" playsinline controls preload="none" poster="assets/between-hospitals.webp" src="assets/between-hospitals.mp4" aria-label="医联会诊短片，共 18 秒，无声，画面含中文字幕"></video>
+  <div id="film-timeline" class="movie-chapters" role="group" aria-label="跳转到短片章节">
+    <button data-jump="0"><span>00:00</span>整理会诊资料</button><button data-jump="6"><span>00:06</span>设置访问条件</button><button data-jump="12"><span>00:12</span>跨院调阅报告</button>
+  </div>
+  <p class="movie-caption" id="film-caption"></p>
+</dialog>
+<noscript>交互演示需要开启 JavaScript。你可以直接<a href="assets/between-hospitals.mp4">观看会诊短片</a>，或访问 <a href="https://github.com/QunfengLiao/file-encrypt/releases">GitHub Releases</a>。</noscript>
+</body>
+</html>
