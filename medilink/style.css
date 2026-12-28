@@ -40,7 +40,7 @@ svg{display:block}
 .skip,.sr{position:absolute;padding:0;border:none;width:1px;height:1px;clip-path:inset(100%);overflow:hidden;white-space:nowrap}
 .skip:focus{z-index:100;position:fixed;inset:10px auto auto 10px;background:white;padding:12px;width:auto;height:auto;clip-path:none}
 .wrap{width:min(calc(100% - 2 * var(--gut)),1200px);margin-inline:auto}
-.btn,.source,.top-download,.mobile-source,.foot-nav a,.resources a,.action,.plain,.chip{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.btn,.top-download,.foot-nav a,.action,.plain,.chip{display:inline-flex;align-items:center;justify-content:center;gap:9px}
 /* 与桌面端 BrandMark 使用同一圆徽、分隔线和双行字标。 */
 .brand{display:inline-flex;align-items:center;gap:.32em;font-size:44px;color:#193f36;white-space:nowrap}
 .mark{display:block;width:1em;height:1em;flex:none;border-radius:50%}
@@ -59,9 +59,7 @@ nav a[aria-current],nav a:hover{color:#00705a}
 nav a::after{content:'';position:absolute;inset:auto 0 7px;height:2px;border-radius:1px;background:currentColor;transform:scaleX(0);transition:transform .3s var(--ease)}
 nav a:hover::after{transform:scaleX(.8)}
 .bar-tools{gap:27px}
-.source .ic{width:20px;height:20px}
-.source{font-weight:560;color:#202e2c}
-.source:hover,.foot-nav a:hover{color:var(--jade)}
+.foot-nav a:hover{color:var(--jade)}
 .top-download,.btn.primary{
   color:white;white-space:nowrap;
   background:linear-gradient(180deg,#168067,#0b6e58);
@@ -69,7 +67,7 @@ nav a:hover::after{transform:scaleX(.8)}
 }
 .top-download{height:41px;padding:0 20px;border-radius:11px;font-size:.92rem}
 .top-download:hover,.btn.primary:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #d6fff359,0 6px 18px #136d5436}
-.menu,.mobile-source{display:none}
+.menu{display:none}
 .menu,.movie-bar button{width:40px;height:40px;flex:none;align-items:center;justify-content:center}
 .menu:not([aria-expanded=true]) .ic:last-child,.menu[aria-expanded=true] .ic:first-child{display:none}
 
@@ -337,9 +335,9 @@ nav a[aria-current]::after{transform:scaleX(.85)}
 .release-row small{font-size:.94rem;color:var(--muted);line-height:1.65}
 .release-row .chip{white-space:nowrap;font-size:.89rem;font-weight:550;color:#54675d;background:#e6eee8;padding:9px 16px;border-radius:30px}
 .binaries{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.binaries a{font-size:.89rem;overflow-wrap:anywhere}
-.resources{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:30px;color:var(--jade);font-weight:550}
-.resources a:hover,.faq-list a:hover{color:#144435;text-decoration:underline;text-underline-offset:5px}
+.binaries button{font-size:.89rem;overflow-wrap:anywhere}
+#checksums{min-height:44px;margin-top:16px;color:var(--jade);font-size:.94rem;font-weight:550}
+#checksums:hover,.faq-list a:hover{color:#144435;text-decoration:underline;text-underline-offset:5px}
 .questions{padding-top:0}
 .faq-grid{display:grid;grid-template-columns:.7fr 1.4fr;gap:56px;padding-top:clamp(56px,6vw,88px);border-top:1px solid var(--line)}
 .faq-list details{border-bottom:1px solid var(--line)}
@@ -388,10 +386,9 @@ body:has(dialog[open]){overflow:hidden}
   :root{--gut:5.7vw;--header:74px}
   .bar .brand{font-size:37px}
   .menu{display:flex;width:35px;color:#122f26}.menu .ic{width:25px;height:25px}
-  .bar-tools{gap:18px}.source{display:none}.top-download{height:39px;padding:0 17px}
+  .bar-tools{gap:18px}.top-download{height:39px;padding:0 17px}
   nav{display:none;position:absolute;top:100%;left:0;right:0;background:white;padding:6px var(--gut) 23px;box-shadow:0 20px 25px #021a1a10;max-height:calc(100dvh - var(--header));overflow:auto}
   .expanded nav{display:grid;gap:0}
-  .mobile-source{display:flex;justify-content:flex-start}
   nav a{padding:16px 0;border-bottom:1px solid var(--line)}nav a:last-child{border:none}nav a::after{display:none}
   .desk-side{padding-inline:.9cqw}
   .desk-label,.desk-hospital small,.demo-identity>span,.clock{font-size:1.34cqw}
@@ -486,7 +483,7 @@ body:has(dialog[open]){overflow:hidden}
   .platforms .ic{width:24px;height:24px}.platforms button{border-radius:13px;padding:16px 6px}
   .release-row{padding:20px;flex-wrap:wrap;gap:13px;border-radius:13px}.release-row small{font-size:.91rem}
   .release-row .chip{padding:6px 12px;font-size:.84rem}
-  .resources{font-size:.92rem;gap:21px;margin-top:22px}
+  #checksums{font-size:.9rem;margin-top:10px}
   .questions{padding-top:0}
   .faq-grid{grid-template-columns:1fr;gap:15px;padding-top:55px}
   summary{font-size:1.02rem;gap:20px;padding:20px 0}.faq-list p{padding:0 0 20px}
@@ -500,7 +497,7 @@ body:has(dialog[open]){overflow:hidden}
   .top-download{padding:0 14px;font-size:.84rem;height:36px}
 
   .step-icon{display:none}.step b{font-size:.91rem}.file-row small{display:none}
-  .access-code small{display:none}.resources{gap:15px;font-size:.87rem}.resources a{gap:6px}
+  .access-code small{display:none}
   .scope{grid-template-columns:1fr}.actor>.ic{display:none}
 }
 @media(max-width:510px){
@@ -707,9 +704,6 @@ body:has(dialog[open]){overflow:hidden}
   .bar{gap:16px}
   nav a{font-size:.90rem}
 }
-@media(min-width:931px) and (max-width:999px){
-  .source{display:none}
-}
 @media(min-width:1141px) and (max-width:1200px){
   nav{gap:18px}
 }
@@ -780,14 +774,11 @@ body:has(dialog[open]){overflow:hidden}
   .hero-photo{height:80%;object-position:50% 8%}
   .intro{min-height:47vw;padding-top:23vw}
 }
-.resources{flex-wrap:wrap}
-#checksums[hidden]{display:none}
 .binaries{justify-content:flex-end}
 .release-row p{flex-shrink:0}
 .release-row .action{min-height:46px}
 @media(max-width:740px){
   .binaries{display:grid;width:100%}
   .release-row .binaries{grid-template-columns:1fr}
-  .resources{gap:14px 20px}
   .release-row p{flex-shrink:1}
 }

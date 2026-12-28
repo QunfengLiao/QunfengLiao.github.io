@@ -102,6 +102,7 @@ const device = navigator.userAgentData?.platform || navigator.userAgent
 let choice = /android/i.test(device) ? 3 : Math.max(0, agents.findIndex(pattern => pattern.test(device)))
 const osButtons = all('[data-platform]')
 const release = one('#release')
+const checksums = one('#checksums')
 let state = 'start'
 // 固化核对过的正式版。GitHub 接口限流或离线时，仍保留这四个直接下载地址。
 const initialRelease = {
@@ -132,6 +133,14 @@ function binaries(version) {
     return url.origin === 'https://github.com' && url.pathname.startsWith('/QunfengLiao/file-encrypt/releases/download/')
   })
 }
+// 安装包和校验文件直接下载，不跳转到版本介绍页。
+function downloadAsset(asset) {
+  const link = document.createElement('a')
+  link.href = asset.browser_download_url
+  link.download = asset.name
+  link.rel = 'noreferrer'
+  link.click()
+}
 function paintRelease() {
   const [os, ext, description] = platforms[choice]
   const platformBar = one('.platforms')
@@ -144,14 +153,10 @@ function paintRelease() {
   const status = '暂未发布'
   let info = choice === 3 ? '暂无 Android 安装包。' : description + '（' + ext + '）尚未发布。'
   if (version) info = version.tag_name + ' 正式版 · ' + ext
-  const reference = version || initialRelease
-  const tagLink = one('#release-page')
-  tagLink.href = repo + '/releases/tag/' + encodeURIComponent(reference.tag_name)
-  tagLink.lastChild.nodeValue = 'GitHub ' + reference.tag_name
-  const checksum = reference.assets.find(asset=>asset.name === 'SHA256SUMS.txt' &&
-    asset.state === 'uploaded' && asset.browser_download_url === repo + '/releases/download/' + reference.tag_name + '/SHA256SUMS.txt')
-  one('#checksums').hidden = !version || !checksum
-  if (checksum) one('#checksums').href = checksum.browser_download_url
+  const checksum = version?.assets.find(asset=>asset.name === 'SHA256SUMS.txt' &&
+    asset.state === 'uploaded' && asset.browser_download_url === repo + '/releases/download/' + version.tag_name + '/SHA256SUMS.txt')
+  checksums.hidden = !checksum
+  checksums.onclick = checksum ? () => downloadAsset(checksum) : null
   release.innerHTML = '<div class="release-row"><p><strong></strong><small></small></p><div class="binaries"></div></div>'
   one('strong', release).textContent = title
   const detail = one('small', release)
@@ -166,13 +171,13 @@ function paintRelease() {
   if (version) {
     const assets = binaries(version)
     assets.forEach(asset => {
-      const link = document.createElement('a')
-      link.href = asset.browser_download_url
-      link.rel = 'noopener noreferrer'
-      link.className = 'action'
-      link.textContent = '下载 ' + packageTitle(asset) + ' · ' + (asset.size / 1000000).toFixed(1) + ' MB'
-      link.title = asset.name
-      container.append(link)
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'action'
+      button.textContent = '下载 ' + packageTitle(asset) + ' · ' + (asset.size / 1000000).toFixed(1) + ' MB'
+      button.title = asset.name
+      button.onclick = () => downloadAsset(asset)
+      container.append(button)
     })
   } else {
     container.innerHTML = '<span class="chip">' + status + '</span>'
